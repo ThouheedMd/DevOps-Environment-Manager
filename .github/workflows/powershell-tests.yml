@@ -1,0 +1,44 @@
+name: PowerShell tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Pester 5 and PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+
+      - name: Static analysis (errors fail the build)
+        shell: pwsh
+        run: |
+          $r = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error
+          $r | Format-Table -AutoSize
+          if ($r) { exit 1 }
+
+      - name: Unit and integration tests
+        shell: pwsh
+        run: ./tests/Pester.Tests.ps1
+
+      - name: Dry-run smoke test (changes nothing)
+        shell: pwsh
+        run: |
+          ./main.ps1 -Command plan -Tool minikube
+          ./main.ps1 -Command install -Tool git -DryRun
+          ./main.ps1 -Command validate
+          ./main.ps1 -Command search -Query docker
+
+      - name: Smoke test (changes nothing)
+        shell: pwsh
+        run: ./tests/smoke-test.ps1 -SkipPester

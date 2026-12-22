@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "note": "Profiles select tools; they never install anything by themselves. \"*\" means every tool in tools.json.",
+  "profiles": [
+    {
+      "name": "Beginner DevOps",
+      "tools": [
+        "powershell7",
+        "wsl2",
+        "ubuntu",
+        "git",
+        "vscode",
+        "python"
+      ]
+    },
+    {
+      "name": "CI/CD Engineer",
+      "tools": [
+        "git",
+        "github-cli",
+        "gitlab-cli",
+        "docker",
+        "docker-compose",
+        "jenkins",
+        "github-actions"
+      ]
+    },
+    {
+      "name": "Cloud Engineer",
+      "tools": [
+        "git",
+        "vscode",
+        "azure-cli",
+        "aws-cli",
+        "gcloud",
+        "terraform",
+        "bicep",
+        "pulumi"
+      ]
+    },
+    {
+      "name": "Kubernetes Engineer",
+      "tools": [
+        "docker",
+        "kubectl",
+        "minikube",
+        "helm"
+      ]
+    },
+    {
+      "name": "Monitoring Engineer",
+      "tools": [
+        "docker",
+        "prometheus",
+        "grafana",
+        "opentelemetry",
+        "zabbix"
+      ]
+    },
+    {
+      "name": "Security Engineer",
+      "tools": [
+        "git",
+        "python",
+        "trivy",
+        "checkov",
+        "owasp-zap",
+        "sonarqube"
+      ]
+    },
+    {
+      "name": "Complete DevOps Environment",
+      "tools": "*"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "projectName": "DevOps Environment Manager",
+  "projectVersion": "1.0.0",
+  "dryRunByDefault": true,
+  "logDirectory": "logs",
+  "reportDirectory": "reports",
+  "backupDirectory": "backups",
+  "logLevel": "INFO",
+  "defaultDistro": "Ubuntu",
+  "networkTestHost": "github.com",
+  "minimumRamGB": 8,
+  "minimumDiskGB": 20,
+  "saveReportsByDefault": false,
+  "trustedHosts": [
+    "github.com",
+    "microsoft.com",
+    "windows.net",
+    "docker.com",
+    "hashicorp.com",
+    "kubernetes.io",
+    "python.org"
+  ]
+}

@@ -1,0 +1,1446 @@
+{
+  "schemaVersion": 1,
+  "note": "Tool definitions. 'support' is automated (installed through a package manager), manual (documented only) or service (cloud service). All entries are UNTESTED until checked off in documentation/tools-checklist.md. Requirement figures are rough estimates.",
+  "categories": [
+    {
+      "id": "01-system-prerequisites",
+      "name": "System Prerequisites"
+    },
+    {
+      "id": "02-linux-environment",
+      "name": "Linux Environment"
+    },
+    {
+      "id": "03-version-control",
+      "name": "Version Control"
+    },
+    {
+      "id": "04-development-tools",
+      "name": "Development Tools"
+    },
+    {
+      "id": "05-cicd",
+      "name": "CI/CD"
+    },
+    {
+      "id": "06-containers",
+      "name": "Containers"
+    },
+    {
+      "id": "07-orchestration",
+      "name": "Orchestration"
+    },
+    {
+      "id": "08-infrastructure-as-code",
+      "name": "Infrastructure as Code"
+    },
+    {
+      "id": "09-configuration-management",
+      "name": "Configuration Management"
+    },
+    {
+      "id": "10-monitoring-observability",
+      "name": "Monitoring and Observability"
+    },
+    {
+      "id": "11-logging",
+      "name": "Logging"
+    },
+    {
+      "id": "12-security-quality",
+      "name": "Security and Code Quality"
+    },
+    {
+      "id": "13-cloud-platforms",
+      "name": "Cloud Platforms"
+    },
+    {
+      "id": "14-build-artifacts",
+      "name": "Build and Artifacts"
+    }
+  ],
+  "tools": [
+    {
+      "id": "powershell7",
+      "name": "PowerShell 7",
+      "category": "01-system-prerequisites",
+      "description": "Modern cross-platform PowerShell (pwsh).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Microsoft.PowerShell"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "pwsh",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 300,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/powershell/"
+    },
+    {
+      "id": "winget",
+      "name": "WinGet",
+      "category": "01-system-prerequisites",
+      "description": "Windows Package Manager (part of Microsoft 'App Installer').",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "winget",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "v?(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/windows/package-manager/winget/",
+      "manualNote": "Install or update 'App Installer' from the Microsoft Store; WinGet ships with it."
+    },
+    {
+      "id": "wsl2",
+      "name": "WSL2",
+      "category": "01-system-prerequisites",
+      "description": "Windows Subsystem for Linux (enables Linux tools). May require a reboot.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "wsl",
+        "mode": "feature"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "wsl",
+        "args": [
+          "--status"
+        ]
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 0,
+        "requiresAdmin": true
+      },
+      "docs": "https://learn.microsoft.com/windows/wsl/install"
+    },
+    {
+      "id": "ubuntu",
+      "name": "Ubuntu (WSL)",
+      "category": "02-linux-environment",
+      "description": "Ubuntu distribution running in WSL2.",
+      "platforms": [
+        "windows",
+        "wsl"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "wsl",
+        "mode": "distro",
+        "distro": "Ubuntu"
+      },
+      "dependencies": [
+        "wsl2"
+      ],
+      "verify": {
+        "command": "lsb_release",
+        "args": [
+          "-ds"
+        ],
+        "versionRegex": "Ubuntu\\s+(\\d+\\.\\d+(?:\\.\\d+)?)",
+        "runIn": "wsl"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 1500,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/windows/wsl/install"
+    },
+    {
+      "id": "bash",
+      "name": "Bash",
+      "category": "02-linux-environment",
+      "description": "Bash shell, included with Ubuntu.",
+      "platforms": [
+        "wsl"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "ubuntu"
+      ],
+      "verify": {
+        "command": "bash",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "version\\s+(\\d+\\.\\d+\\.\\d+)",
+        "runIn": "wsl"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.gnu.org/software/bash/",
+      "manualNote": "Bash is included with Ubuntu; nothing to install."
+    },
+    {
+      "id": "ssh",
+      "name": "OpenSSH client (WSL)",
+      "category": "02-linux-environment",
+      "description": "SSH client inside Ubuntu.",
+      "platforms": [
+        "wsl"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "apt",
+        "name": "openssh-client"
+      },
+      "dependencies": [
+        "ubuntu"
+      ],
+      "verify": {
+        "command": "ssh",
+        "args": [
+          "-V"
+        ],
+        "versionRegex": "OpenSSH_([\\w\\.]+)",
+        "runIn": "wsl"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 10,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.openssh.com/"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "03-version-control",
+      "description": "Distributed version control.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Git.Git"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "git",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 400,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://git-scm.com/"
+    },
+    {
+      "id": "github-cli",
+      "name": "GitHub CLI",
+      "category": "03-version-control",
+      "description": "GitHub from the command line (gh).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "GitHub.cli"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "gh",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "gh version (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 60,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://cli.github.com/"
+    },
+    {
+      "id": "gitlab-cli",
+      "name": "GitLab CLI",
+      "category": "03-version-control",
+      "description": "GitLab from the command line (glab).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "GLab.GLab"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "glab",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 60,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://gitlab.com/gitlab-org/cli"
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "category": "04-development-tools",
+      "description": "Code editor.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Microsoft.VisualStudioCode"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "code",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 400,
+        "ramMB": 1024,
+        "requiresAdmin": false
+      },
+      "docs": "https://code.visualstudio.com/"
+    },
+    {
+      "id": "python",
+      "name": "Python 3.12",
+      "category": "04-development-tools",
+      "description": "Python runtime.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Python.Python.3.12"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "python",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "Python (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 300,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.python.org/"
+    },
+    {
+      "id": "java",
+      "name": "Java (Microsoft OpenJDK 17)",
+      "category": "04-development-tools",
+      "description": "Java Development Kit.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Microsoft.OpenJDK.17"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "java",
+        "args": [
+          "-version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 350,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/java/openjdk/"
+    },
+    {
+      "id": "jenkins",
+      "name": "Jenkins",
+      "category": "05-cicd",
+      "description": "CI server. Not automated: run it as a service or in a container.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "java"
+      ],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 1000,
+        "ramMB": 2048,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.jenkins.io/download/",
+      "manualNote": "Manual installation. See the official guide; a Docker-based setup is common."
+    },
+    {
+      "id": "azure-pipelines",
+      "name": "Azure Pipelines",
+      "category": "05-cicd",
+      "description": "Cloud CI/CD service (no local install).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "service",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/azure/devops/pipelines/",
+      "manualNote": "Cloud service: configure in Azure DevOps. Nothing to install locally."
+    },
+    {
+      "id": "gitlab-ci",
+      "name": "GitLab CI",
+      "category": "05-cicd",
+      "description": "Cloud CI/CD service built into GitLab.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "service",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.gitlab.com/ee/ci/",
+      "manualNote": "Cloud service: configure with .gitlab-ci.yml. A GitLab Runner is optional and not automated."
+    },
+    {
+      "id": "github-actions",
+      "name": "GitHub Actions",
+      "category": "05-cicd",
+      "description": "Cloud CI/CD service built into GitHub.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "service",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.github.com/actions",
+      "manualNote": "Cloud service: configure with workflow files in .github/workflows."
+    },
+    {
+      "id": "docker",
+      "name": "Docker Desktop",
+      "category": "06-containers",
+      "description": "Container runtime and tools. Shows a UAC prompt; a reboot or sign-out may be needed.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Docker.DockerDesktop"
+      },
+      "dependencies": [
+        "winget",
+        "wsl2"
+      ],
+      "verify": {
+        "command": "docker",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "Docker version (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 3000,
+        "ramMB": 4096,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.docker.com/desktop/",
+      "health": {
+        "command": "docker",
+        "args": [
+          "info"
+        ]
+      }
+    },
+    {
+      "id": "docker-compose",
+      "name": "Docker Compose",
+      "category": "06-containers",
+      "description": "Compose v2 (bundled with Docker Desktop).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "docker"
+      ],
+      "verify": {
+        "command": "docker",
+        "args": [
+          "compose",
+          "version"
+        ],
+        "versionRegex": "v?(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.docker.com/compose/",
+      "manualNote": "Included with Docker Desktop; nothing to install separately."
+    },
+    {
+      "id": "podman",
+      "name": "Podman",
+      "category": "06-containers",
+      "description": "Daemonless container engine.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "RedHat.Podman"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "podman",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "podman version (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 2048,
+        "requiresAdmin": false
+      },
+      "docs": "https://podman.io/"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes (local cluster)",
+      "category": "07-orchestration",
+      "description": "A reachable cluster (Docker Desktop's built-in one or Minikube).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "kubectl"
+      ],
+      "verify": {
+        "command": "kubectl",
+        "args": [
+          "cluster-info"
+        ]
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://kubernetes.io/docs/setup/",
+      "manualNote": "Enable Kubernetes in Docker Desktop settings, or install Minikube."
+    },
+    {
+      "id": "kubectl",
+      "name": "kubectl",
+      "category": "07-orchestration",
+      "description": "Kubernetes command-line client.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Kubernetes.kubectl"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "kubectl",
+        "args": [
+          "version",
+          "--client"
+        ],
+        "versionRegex": "v(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://kubernetes.io/docs/tasks/tools/"
+    },
+    {
+      "id": "minikube",
+      "name": "Minikube",
+      "category": "07-orchestration",
+      "description": "Local single-node Kubernetes.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Kubernetes.minikube"
+      },
+      "dependencies": [
+        "winget",
+        "docker",
+        "kubectl"
+      ],
+      "verify": {
+        "command": "minikube",
+        "args": [
+          "version"
+        ],
+        "versionRegex": "v(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 2048,
+        "requiresAdmin": false
+      },
+      "docs": "https://minikube.sigs.k8s.io/"
+    },
+    {
+      "id": "helm",
+      "name": "Helm",
+      "category": "07-orchestration",
+      "description": "Kubernetes package manager.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Helm.Helm"
+      },
+      "dependencies": [
+        "winget",
+        "kubectl"
+      ],
+      "verify": {
+        "command": "helm",
+        "args": [
+          "version",
+          "--short"
+        ],
+        "versionRegex": "v(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://helm.sh/"
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform",
+      "category": "08-infrastructure-as-code",
+      "description": "Infrastructure as code (HashiCorp).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Hashicorp.Terraform"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "terraform",
+        "args": [
+          "version"
+        ],
+        "versionRegex": "Terraform v(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 300,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://developer.hashicorp.com/terraform"
+    },
+    {
+      "id": "bicep",
+      "name": "Bicep",
+      "category": "08-infrastructure-as-code",
+      "description": "Azure infrastructure DSL.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Microsoft.Bicep"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "bicep",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "version (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 150,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/"
+    },
+    {
+      "id": "pulumi",
+      "name": "Pulumi",
+      "category": "08-infrastructure-as-code",
+      "description": "Infrastructure as code in general-purpose languages.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Pulumi.Pulumi"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "pulumi",
+        "args": [
+          "version"
+        ],
+        "versionRegex": "v(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 300,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.pulumi.com/"
+    },
+    {
+      "id": "ansible",
+      "name": "Ansible (WSL)",
+      "category": "09-configuration-management",
+      "description": "Configuration management, installed in Ubuntu via apt.",
+      "platforms": [
+        "wsl"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "apt",
+        "name": "ansible"
+      },
+      "dependencies": [
+        "ubuntu"
+      ],
+      "verify": {
+        "command": "ansible",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+        "runIn": "wsl"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 400,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.ansible.com/"
+    },
+    {
+      "id": "puppet",
+      "name": "Puppet",
+      "category": "09-configuration-management",
+      "description": "Configuration management.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "puppet",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 300,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.puppet.com/docs",
+      "manualNote": "Manual installation: follow the official Puppet agent guide."
+    },
+    {
+      "id": "chef",
+      "name": "Chef",
+      "category": "09-configuration-management",
+      "description": "Configuration management.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "chef-client",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.chef.io/",
+      "manualNote": "Manual installation: follow the official Chef documentation."
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus",
+      "category": "10-monitoring-observability",
+      "description": "Metrics and alerting.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "prometheus",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "version (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 200,
+        "ramMB": 1024,
+        "requiresAdmin": false
+      },
+      "docs": "https://prometheus.io/download/",
+      "manualNote": "Manual: download from the official site and verify the published checksum."
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "category": "10-monitoring-observability",
+      "description": "Dashboards and visualization.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "grafana-server",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 512,
+        "requiresAdmin": false
+      },
+      "docs": "https://grafana.com/docs/grafana/latest/setup-grafana/installation/",
+      "manualNote": "Manual: follow the official installation guide."
+    },
+    {
+      "id": "opentelemetry",
+      "name": "OpenTelemetry Collector",
+      "category": "10-monitoring-observability",
+      "description": "Telemetry collection pipeline.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "otelcol",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 200,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://opentelemetry.io/docs/collector/",
+      "manualNote": "Manual: download the collector release from the official project."
+    },
+    {
+      "id": "zabbix",
+      "name": "Zabbix",
+      "category": "10-monitoring-observability",
+      "description": "Infrastructure monitoring.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "zabbix_agent2",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 1024,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.zabbix.com/download",
+      "manualNote": "Manual: follow the official Zabbix download page."
+    },
+    {
+      "id": "elk",
+      "name": "ELK Stack",
+      "category": "11-logging",
+      "description": "Elasticsearch, Logstash, Kibana. Resource heavy.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 5000,
+        "ramMB": 8192,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.elastic.co/guide/",
+      "manualNote": "Manual: heavy stack, follow Elastic's official guide (Docker is typical)."
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "category": "11-logging",
+      "description": "Log aggregation.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "loki",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "version (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 200,
+        "ramMB": 512,
+        "requiresAdmin": false
+      },
+      "docs": "https://grafana.com/docs/loki/latest/setup/install/",
+      "manualNote": "Manual: follow the official Loki guide."
+    },
+    {
+      "id": "fluent-bit",
+      "name": "Fluent Bit",
+      "category": "11-logging",
+      "description": "Log processor and forwarder.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "verify": {
+        "command": "fluent-bit",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "v(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.fluentbit.io/manual/installation/getting-started-with-fluent-bit",
+      "manualNote": "Manual: follow the official guide."
+    },
+    {
+      "id": "trivy",
+      "name": "Trivy",
+      "category": "12-security-quality",
+      "description": "Vulnerability and misconfiguration scanner.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "AquaSecurity.Trivy"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "trivy",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "Version:\\s*(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 200,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://trivy.dev/"
+    },
+    {
+      "id": "sonarqube",
+      "name": "SonarQube",
+      "category": "12-security-quality",
+      "description": "Code quality server.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "java"
+      ],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 2000,
+        "ramMB": 4096,
+        "requiresAdmin": false
+      },
+      "docs": "https://docs.sonarsource.com/sonarqube/latest/setup-and-upgrade/install-the-server/introduction/",
+      "manualNote": "Manual: follow the official installation guide."
+    },
+    {
+      "id": "checkov",
+      "name": "Checkov",
+      "category": "12-security-quality",
+      "description": "IaC static analysis (installed with pip --user).",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "pip",
+        "name": "checkov"
+      },
+      "dependencies": [
+        "python"
+      ],
+      "verify": {
+        "command": "checkov",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 300,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.checkov.io/"
+    },
+    {
+      "id": "owasp-zap",
+      "name": "OWASP ZAP",
+      "category": "12-security-quality",
+      "description": "Web application security scanner.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "java"
+      ],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 500,
+        "ramMB": 2048,
+        "requiresAdmin": false
+      },
+      "docs": "https://www.zaproxy.org/download/",
+      "manualNote": "Manual: download from zaproxy.org (its launcher is not on PATH, so DEvM cannot verify it)."
+    },
+    {
+      "id": "azure-cli",
+      "name": "Azure CLI",
+      "category": "13-cloud-platforms",
+      "description": "Microsoft Azure command line.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Microsoft.AzureCLI"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "az",
+        "args": [
+          "version"
+        ],
+        "versionRegex": "\"azure-cli\":\\s*\"(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 700,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://learn.microsoft.com/cli/azure/"
+    },
+    {
+      "id": "aws-cli",
+      "name": "AWS CLI",
+      "category": "13-cloud-platforms",
+      "description": "Amazon Web Services command line.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Amazon.AWSCLI"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "aws",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "aws-cli/(\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 200,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://aws.amazon.com/cli/"
+    },
+    {
+      "id": "gcloud",
+      "name": "Google Cloud CLI",
+      "category": "13-cloud-platforms",
+      "description": "Google Cloud command line.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Google.CloudSDK"
+      },
+      "dependencies": [
+        "winget"
+      ],
+      "verify": {
+        "command": "gcloud",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "Google Cloud SDK (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 1000,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://cloud.google.com/sdk"
+    },
+    {
+      "id": "maven",
+      "name": "Maven",
+      "category": "14-build-artifacts",
+      "description": "Java build tool.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "java"
+      ],
+      "verify": {
+        "command": "mvn",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "Apache Maven (\\d+\\.\\d+\\.\\d+)"
+      },
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 100,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://maven.apache.org/download.cgi",
+      "manualNote": "Manual: download from Apache and verify the published checksum."
+    },
+    {
+      "id": "gradle",
+      "name": "Gradle",
+      "category": "14-build-artifacts",
+      "description": "Build automation.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "automated",
+      "package": {
+        "manager": "winget",
+        "id": "Gradle.Gradle"
+      },
+      "dependencies": [
+        "winget",
+        "java"
+      ],
+      "verify": {
+        "command": "gradle",
+        "args": [
+          "--version"
+        ],
+        "versionRegex": "Gradle (\\d+\\.\\d+(?:\\.\\d+)?)"
+      },
+      "uninstall": true,
+      "requirements": {
+        "diskMB": 200,
+        "ramMB": 0,
+        "requiresAdmin": false
+      },
+      "docs": "https://gradle.org/"
+    },
+    {
+      "id": "nexus",
+      "name": "Nexus Repository",
+      "category": "14-build-artifacts",
+      "description": "Artifact repository.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [
+        "java"
+      ],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 2000,
+        "ramMB": 4096,
+        "requiresAdmin": false
+      },
+      "docs": "https://help.sonatype.com/en/download.html",
+      "manualNote": "Manual: follow Sonatype's installation guide."
+    },
+    {
+      "id": "artifactory",
+      "name": "JFrog Artifactory",
+      "category": "14-build-artifacts",
+      "description": "Artifact repository.",
+      "platforms": [
+        "windows"
+      ],
+      "support": "manual",
+      "package": {
+        "manager": "manual"
+      },
+      "dependencies": [],
+      "uninstall": false,
+      "requirements": {
+        "diskMB": 2000,
+        "ramMB": 4096,
+        "requiresAdmin": false
+      },
+      "docs": "https://jfrog.com/help/r/jfrog-installation-setup-documentation",
+      "manualNote": "Manual: follow JFrog's installation guide."
+    }
+  ]
+}

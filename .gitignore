@@ -1,0 +1,26 @@
+# Runtime output
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# Local settings and secrets
+*.local.json
+.env
+*.secret
+*.pfx
+*.key
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Config backups (may contain personal settings)
+backups/
+
+# Safety copies made by DEvM
+*.bak-*
+*.before-restore-*
